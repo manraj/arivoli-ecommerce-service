@@ -1,0 +1,93 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.arivoliacademy'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.arivoliacademy:arivoli-maan-core:0.1.0'
+    implementation 'com.arivoliacademy:arivoli-maan-web:0.1.0'
+    implementation 'com.arivoliacademy:arivoli-maan-data:0.1.0'
+    implementation 'com.arivoliacademy:arivoli-maan-security:0.1.0'
+
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.flywaydb:flyway-core'
+
+    // Local/default: H2
+    runtimeOnly 'com.h2database:h2'
+
+    // PostgreSQL (local / docker / gcp) — no MySQL
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'com.google.cloud.sql:postgres-socket-factory:1.20.1'
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.4'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+springBoot {
+    mainClass = 'com.arivoliacademy.ecommerce.EcommerceServiceApplication'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+def machineLocalSecretsFile = System.getProperty('os.name').toLowerCase().contains('windows')
+        ? 'C:/ProgramData/Arivoli/ecommerce-service.local.properties'
+        : '/usr/local/arivoli/ecommerce-service.local.properties'
+
+bootRun {
+    def loadEnvFile = { File envFile ->
+        if (!envFile.exists()) {
+            return
+        }
+        envFile.eachLine { line ->
+            def trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith('#')) {
+                return
+            }
+            def separatorIndex = trimmed.indexOf('=')
+            if (separatorIndex > 0) {
+                def key = trimmed.substring(0, separatorIndex).trim()
+                def value = trimmed.substring(separatorIndex + 1).trim()
+                if (System.getenv(key) == null) {
+                    environment key, value
+                }
+            }
+        }
+    }
+
+    // Default to local PostgreSQL; use SPRING_PROFILES_ACTIVE=h2 for in-memory runs
+    def activeProfile = System.getenv('SPRING_PROFILES_ACTIVE') ?: 'local'
+    environment 'SPRING_PROFILES_ACTIVE', activeProfile
+    if (!System.getenv('ARIVOLI_SECRETS_FILE')) {
+        environment 'ARIVOLI_SECRETS_FILE', machineLocalSecretsFile
+    }
+    loadEnvFile(file('env/env.local.dev'))
+    if (activeProfile == 'h2') {
+        loadEnvFile(file('env/env.h2.dev'))
+    }
+}
