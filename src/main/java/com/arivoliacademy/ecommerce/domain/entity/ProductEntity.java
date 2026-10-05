@@ -1,7 +1,6 @@
 package com.arivoliacademy.ecommerce.domain.entity;
 
 import com.arivoliacademy.ecommerce.domain.enums.ProductStatus;
-import com.arivoliacademy.ecommerce.domain.enums.StockStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -27,7 +26,6 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,14 +45,17 @@ public class ProductEntity {
     @Column(length = 36)
     private String id;
 
+    @Column(name = "tenant_id", nullable = false, length = 36)
+    private String tenantId;
+
     @Column(nullable = false, length = 200)
     private String name;
 
-    @Column(unique = true, length = 200)
+    @Column(length = 200)
     private String slug;
 
-    @Column(unique = true, length = 80)
-    private String sku;
+    @Column(length = 120)
+    private String brand;
 
     @Column(name = "short_description", length = 500)
     private String shortDescription;
@@ -66,28 +67,18 @@ public class ProductEntity {
     @JoinColumn(name = "category_id")
     private CategoryEntity category;
 
-    @Column(name = "regular_price", precision = 12, scale = 2)
-    private BigDecimal regularPrice;
-
-    @Column(name = "sale_price", precision = 12, scale = 2)
-    private BigDecimal salePrice;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProductStatus status;
 
-    @Column(name = "track_inventory", nullable = false)
-    private boolean trackInventory;
-
-    @Column(name = "stock_quantity", nullable = false)
-    private int stockQuantity;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "stock_status", nullable = false, length = 20)
-    private StockStatus stockStatus;
-
     @Column(name = "primary_image_url", length = 500)
     private String primaryImageUrl;
+
+    @Column(name = "origin_organization_id", length = 36)
+    private String originOrganizationId;
+
+    @Column(name = "origin_store_id", length = 36)
+    private String originStoreId;
 
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     @Builder.Default

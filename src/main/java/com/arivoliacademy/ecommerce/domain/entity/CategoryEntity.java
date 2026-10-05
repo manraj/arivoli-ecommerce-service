@@ -1,8 +1,11 @@
 package com.arivoliacademy.ecommerce.domain.entity;
 
+import com.arivoliacademy.ecommerce.domain.enums.CategoryStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -36,14 +39,36 @@ public class CategoryEntity {
     @Column(length = 36)
     private String id;
 
-    @Column(nullable = false, length = 120)
-    private String name;
-
-    @Column(nullable = false, unique = true, length = 120)
-    private String slug;
+    @Column(name = "tenant_id", nullable = false, length = 36)
+    private String tenantId;
 
     @Column(name = "parent_id", length = 36)
     private String parentId;
+
+    @Column(nullable = false, length = 120)
+    private String name;
+
+    @Column(nullable = false, length = 120)
+    private String slug;
+
+    @Column(length = 500)
+    private String description;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(name = "sort_order", nullable = false)
+    private int sortOrder;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private CategoryStatus status;
+
+    @Column(name = "origin_organization_id", length = 36)
+    private String originOrganizationId;
+
+    @Column(name = "origin_store_id", length = 36)
+    private String originStoreId;
 
     @CreatedBy
     @Column(name = "created_by", nullable = false, updatable = false, length = 100)

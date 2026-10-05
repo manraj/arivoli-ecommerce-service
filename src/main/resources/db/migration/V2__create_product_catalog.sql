@@ -1,5 +1,7 @@
 CREATE TABLE categories (
     id          VARCHAR(36)  NOT NULL PRIMARY KEY,
+    tenant_id   VARCHAR(36)  NOT NULL,
+    organization_id VARCHAR(36) NOT NULL,
     name        VARCHAR(120) NOT NULL,
     slug        VARCHAR(120) NOT NULL,
     parent_id   VARCHAR(36),
@@ -8,13 +10,18 @@ CREATE TABLE categories (
     updated_by  VARCHAR(100),
     updated_date TIMESTAMP,
     version     BIGINT       NOT NULL DEFAULT 0,
-    CONSTRAINT uq_categories_slug UNIQUE (slug)
+    CONSTRAINT uq_categories_tenant_slug UNIQUE (tenant_id, slug)
 );
 
 CREATE INDEX idx_categories_parent_id ON categories (parent_id);
+CREATE INDEX idx_categories_tenant_id ON categories (tenant_id);
+CREATE INDEX idx_categories_organization_id ON categories (organization_id);
+CREATE INDEX idx_categories_tenant_org ON categories (tenant_id, organization_id);
 
 CREATE TABLE products (
     id                VARCHAR(36)    NOT NULL PRIMARY KEY,
+    tenant_id         VARCHAR(36)    NOT NULL,
+    organization_id   VARCHAR(36)    NOT NULL,
     name              VARCHAR(200)   NOT NULL,
     slug              VARCHAR(200),
     sku               VARCHAR(80),
@@ -33,8 +40,8 @@ CREATE TABLE products (
     updated_by        VARCHAR(100),
     updated_date      TIMESTAMP,
     version           BIGINT         NOT NULL DEFAULT 0,
-    CONSTRAINT uq_products_slug UNIQUE (slug),
-    CONSTRAINT uq_products_sku UNIQUE (sku),
+    CONSTRAINT uq_products_tenant_slug UNIQUE (tenant_id, slug),
+    CONSTRAINT uq_products_tenant_sku UNIQUE (tenant_id, sku),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories (id)
 );
 
@@ -43,6 +50,9 @@ CREATE INDEX idx_products_category_id ON products (category_id);
 CREATE INDEX idx_products_updated_date ON products (updated_date);
 CREATE INDEX idx_products_name ON products (name);
 CREATE INDEX idx_products_sku ON products (sku);
+CREATE INDEX idx_products_tenant_id ON products (tenant_id);
+CREATE INDEX idx_products_organization_id ON products (organization_id);
+CREATE INDEX idx_products_tenant_org ON products (tenant_id, organization_id);
 
 CREATE TABLE product_images (
     id          VARCHAR(36)  NOT NULL PRIMARY KEY,
@@ -59,11 +69,3 @@ CREATE TABLE product_images (
 );
 
 CREATE INDEX idx_product_images_product_id ON product_images (product_id);
-
-INSERT INTO categories (id, name, slug, parent_id, created_by, created_date, version)
-VALUES
-    ('cat-vegetables', 'Vegetables', 'vegetables', NULL, 'system', CURRENT_TIMESTAMP, 0),
-    ('cat-fruits', 'Fruits', 'fruits', NULL, 'system', CURRENT_TIMESTAMP, 0),
-    ('cat-grocery', 'Grocery', 'grocery', NULL, 'system', CURRENT_TIMESTAMP, 0),
-    ('cat-snacks', 'Snacks', 'snacks', NULL, 'system', CURRENT_TIMESTAMP, 0),
-    ('cat-dairy', 'Dairy', 'dairy', NULL, 'system', CURRENT_TIMESTAMP, 0);

@@ -1,31 +1,30 @@
 package com.arivoliacademy.ecommerce.dto.response;
 
 import com.arivoliacademy.ecommerce.domain.enums.ProductStatus;
-import com.arivoliacademy.ecommerce.domain.enums.StockStatus;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
 public record ProductResponse(
         String id,
+        String tenantId,
         String name,
         String slug,
-        String sku,
+        String brand,
         String shortDescription,
         String description,
         CategorySummaryResponse category,
-        BigDecimal regularPrice,
-        BigDecimal salePrice,
         ProductStatus status,
-        boolean trackInventory,
-        int stockQuantity,
-        StockStatus stockStatus,
         String primaryImageUrl,
         List<ProductImageResponse> galleryImages,
+        String originOrganizationId,
+        String originStoreId,
+        /** Edit governance (D-4) for the current user. */
+        boolean canEdit,
         String createdBy,
         Instant createdDate,
         String updatedBy,
-        Instant updatedDate
+        Instant updatedDate,
+        Long version
 ) {
 }

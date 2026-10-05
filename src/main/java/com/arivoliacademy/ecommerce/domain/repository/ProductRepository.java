@@ -4,18 +4,28 @@ import com.arivoliacademy.ecommerce.domain.entity.ProductEntity;
 import com.arivoliacademy.ecommerce.domain.enums.ProductStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<ProductEntity, String>, JpaSpecificationExecutor<ProductEntity> {
 
-    boolean existsBySlug(String slug);
+    /** Rows of {@code [categoryId, productCount]} counting products of any status. */
+    @Query("select p.category.id, count(p) from ProductEntity p where p.category.id in :categoryIds group by p.category.id")
+    List<Object[]> countByCategoryIds(@Param("categoryIds") Collection<String> categoryIds);
 
-    boolean existsBySlugAndIdNot(String slug, String id);
+    boolean existsByCategory_Id(String categoryId);
 
-    boolean existsBySku(String sku);
+    boolean existsByTenantIdAndSlug(String tenantId, String slug);
 
-    boolean existsBySkuAndIdNot(String sku, String id);
+    boolean existsByTenantIdAndSlugAndIdNot(String tenantId, String slug, String id);
+
+    Optional<ProductEntity> findByIdAndTenantId(String id, String tenantId);
 
     Optional<ProductEntity> findByIdAndStatus(String id, ProductStatus status);
+
+    Optional<ProductEntity> findByIdAndTenantIdAndStatus(String id, String tenantId, ProductStatus status);
 }
