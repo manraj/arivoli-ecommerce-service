@@ -60,9 +60,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StoreItemServiceTest {
 
     private static final String TENANT = "t1";
-    private static final String ORG = "o1";
-    private static final String STORE = "unit-1";
-    private static final String OTHER_STORE = "unit-2";
+    private static final String STORE = "o1";
+    private static final String OTHER_STORE = "o2";
 
     @TestConfiguration
     @EnableJpaAuditing(auditorAwareRef = "maanAuditorAware")
@@ -134,6 +133,9 @@ class StoreItemServiceTest {
         assertThrows(MaanAccessDeniedException.class, () -> list(null, null));
         assertTrue(storeItemService.listStoreItems(OTHER_STORE, null, null, null, 0, 50).content().stream()
                 .noneMatch(StoreItemResponse::listed));
+
+        actAs(user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), STORE, "section-1"));
+        assertEquals(List.of("PONNI-5KG"), skus(list(null, true)));
 
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), null, null));
         assertEquals(List.of("PONNI-5KG"), skus(list(null, true)));
@@ -218,7 +220,6 @@ class StoreItemServiceTest {
         storeRepository.saveAndFlush(EcommerceStoreEntity.builder()
                 .storeId(storeId)
                 .tenantId(TENANT)
-                .organizationId(ORG)
                 .slug(slug)
                 .displayName(slug)
                 .status(StoreStatus.OPEN)
@@ -258,8 +259,8 @@ class StoreItemServiceTest {
         CurrentUserContext.set(user);
     }
 
-    private static AuthenticatedUser storeUser(String unitId) {
-        return user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), ORG, unitId);
+    private static AuthenticatedUser storeUser(String storeId) {
+        return user(Set.of(PlatformRoles.ORG_ADMIN), storeId, null);
     }
 
     private static AuthenticatedUser user(Set<String> roles, String organizationId, String unitId) {

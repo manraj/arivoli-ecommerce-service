@@ -77,9 +77,6 @@ public class ProductEntity {
     @Column(name = "origin_organization_id", length = 36)
     private String originOrganizationId;
 
-    @Column(name = "origin_store_id", length = 36)
-    private String originStoreId;
-
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     @Builder.Default
     private List<ProductImageEntity> images = new ArrayList<>();

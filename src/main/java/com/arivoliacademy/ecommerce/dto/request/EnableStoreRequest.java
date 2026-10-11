@@ -9,12 +9,11 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Orchestration resolves {@code tenantId} / {@code organizationId} from organization-service for the unit.
+ * {@code storeId} is the organization id (D-10); orchestration resolves {@code tenantId} from organization-service.
  */
 public record EnableStoreRequest(
         @NotBlank @Size(max = 36) String storeId,
         @NotBlank @Size(max = 36) String tenantId,
-        @NotBlank @Size(max = 36) String organizationId,
         @Size(max = 80) String slug,
         @NotBlank @Size(min = 2, max = 150) String displayName,
         @Size(max = 20) String phone,

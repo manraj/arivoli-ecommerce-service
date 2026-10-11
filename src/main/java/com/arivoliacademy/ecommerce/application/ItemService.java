@@ -49,13 +49,12 @@ public class ItemService {
                     "This product was created by another store or organization; you cannot add items to it.",
                     "PRODUCT_EDIT_NOT_ALLOWED");
         }
-        accessGuard.requireActiveOrganizationUnitId();
+        String originOrganizationId = editPolicy.originOrganizationIdForCreate();
 
         ItemEntity item = new ItemEntity();
         item.setTenantId(product.getTenantId());
         item.setProductId(product.getId());
-        item.setOriginOrganizationId(editPolicy.originOrganizationIdForCreate());
-        item.setOriginStoreId(editPolicy.originStoreIdForCreate());
+        item.setOriginOrganizationId(originOrganizationId);
         item.setStatus(ItemStatus.ACTIVE);
         applyRequest(item, request);
         requireVariantLabelsForNewItem(item);
@@ -155,7 +154,6 @@ public class ItemService {
         return editPolicy.canEdit(
                 product.getTenantId(),
                 product.getOriginOrganizationId(),
-                product.getOriginStoreId(),
                 EcommercePermissions.PRODUCT_ADMIN_UPDATE);
     }
 
@@ -163,7 +161,6 @@ public class ItemService {
         return editPolicy.canEdit(
                 item.getTenantId(),
                 item.getOriginOrganizationId(),
-                item.getOriginStoreId(),
                 EcommercePermissions.PRODUCT_ADMIN_UPDATE);
     }
 
@@ -185,7 +182,6 @@ public class ItemService {
                 item.getHsnCode(),
                 item.getStatus(),
                 item.getOriginOrganizationId(),
-                item.getOriginStoreId(),
                 canEdit,
                 item.getCreatedBy(),
                 item.getCreatedDate(),

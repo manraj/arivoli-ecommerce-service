@@ -90,8 +90,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponse createCategory(SaveCategoryRequest request) {
         String tenantId = resolveCreateTenantId(request.tenantId());
-        // Store roles must have a store in the session so the category records which store owns it.
-        accessGuard.requireActiveOrganizationUnitId();
+        String originOrganizationId = editPolicy.originOrganizationIdForCreate();
 
         CategoryCatalog catalog = loadCatalog(List.of(tenantId));
         String name = normalizeName(request.name());
@@ -111,8 +110,7 @@ public class CategoryService {
                 .imageUrl(blankToNull(request.imageUrl()))
                 .sortOrder(request.sortOrder() != null ? request.sortOrder() : 0)
                 .status(request.status() != null ? request.status() : CategoryStatus.ACTIVE)
-                .originOrganizationId(editPolicy.originOrganizationIdForCreate())
-                .originStoreId(editPolicy.originStoreIdForCreate())
+                .originOrganizationId(originOrganizationId)
                 .build();
         CategoryEntity saved = categoryRepository.save(category);
         return toResponse(saved, loadCatalog(List.of(tenantId)), null);
@@ -252,7 +250,6 @@ public class CategoryService {
         return editPolicy.canEdit(
                 category.getTenantId(),
                 category.getOriginOrganizationId(),
-                category.getOriginStoreId(),
                 EcommercePermissions.CATEGORY_ADMIN_MANAGE);
     }
 
@@ -457,7 +454,6 @@ public class CategoryService {
                 catalog.children(category.getId()).size(),
                 catalog.productCount(category.getId()),
                 category.getOriginOrganizationId(),
-                category.getOriginStoreId(),
                 canEdit(category),
                 category.getCreatedBy(),
                 category.getCreatedDate(),

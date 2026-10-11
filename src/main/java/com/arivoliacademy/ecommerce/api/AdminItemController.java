@@ -54,7 +54,6 @@ public class AdminItemController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -73,7 +72,6 @@ public class AdminItemController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -89,7 +87,6 @@ public class AdminItemController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -105,7 +102,6 @@ public class AdminItemController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },

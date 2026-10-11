@@ -101,7 +101,7 @@ public class AdminStoreController {
 
     @PutMapping("/{storeId}")
     @RequireAccess(
-            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN, PlatformRoles.ORG_UNIT_ADMIN},
+            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN},
             permissions = {EcommercePermissions.STORE_ADMIN_MANAGE}
     )
     public ApiResponse<StoreResponse> updateStore(
@@ -113,7 +113,7 @@ public class AdminStoreController {
 
     @PatchMapping("/{storeId}/open")
     @RequireAccess(
-            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN, PlatformRoles.ORG_UNIT_ADMIN},
+            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN},
             permissions = {EcommercePermissions.STORE_ADMIN_MANAGE}
     )
     public ApiResponse<StoreResponse> openStore(@PathVariable String storeId) {
@@ -122,7 +122,7 @@ public class AdminStoreController {
 
     @PatchMapping("/{storeId}/close")
     @RequireAccess(
-            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN, PlatformRoles.ORG_UNIT_ADMIN},
+            roles = {PlatformRoles.SUPER_ADMIN, PlatformRoles.TENANT_ADMIN, PlatformRoles.ORG_ADMIN},
             permissions = {EcommercePermissions.STORE_ADMIN_MANAGE}
     )
     public ApiResponse<StoreResponse> closeStore(@PathVariable String storeId) {

@@ -44,7 +44,7 @@ public class StoreService {
     @Transactional
     public StoreResponse enableStore(EnableStoreRequest request) {
         accessGuard.requireTenant(request.tenantId());
-        accessGuard.requireOrganization(request.organizationId());
+        accessGuard.requireOrganization(request.storeId());
         if (storeRepository.existsById(request.storeId())) {
             throw new ConflictException("Online store is already enabled for this store.", "STORE_ALREADY_ENABLED");
         }
@@ -55,7 +55,6 @@ public class StoreService {
         EcommerceStoreEntity store = EcommerceStoreEntity.builder()
                 .storeId(request.storeId())
                 .tenantId(request.tenantId())
-                .organizationId(request.organizationId())
                 .slug(slug)
                 .displayName(request.displayName().trim())
                 .phone(blankToNull(request.phone()))
@@ -84,11 +83,11 @@ public class StoreService {
     @Transactional(readOnly = true)
     public StoreResponse getCurrentStore() {
         AuthenticatedUser user = CurrentUserContext.getRequiredUser();
-        if (!StringUtils.hasText(user.organizationUnitId())) {
+        if (!StringUtils.hasText(user.organizationId())) {
             throw new BadRequestException(
                     "No store in the session. Select a store and use /admin/stores/{storeId}.", "STORE_CONTEXT_MISSING");
         }
-        return toResponse(requireStore(user.organizationUnitId()));
+        return toResponse(requireStore(user.organizationId()));
     }
 
     @Transactional
@@ -118,34 +117,29 @@ public class StoreService {
         return toResponse(storeRepository.save(store));
     }
 
-    /** Loads the store and applies the store-data scope of roadmap §5.3 (tenant, organization, own store). */
+    /**
+     * Loads the store and applies the store-data scope of roadmap §5.3: tenant, then the store's organization.
+     * Unit-level staff carry their organization in the token, so they can read their store too.
+     */
     EcommerceStoreEntity requireStore(String storeId) {
         EcommerceStoreEntity store = storeRepository.findById(storeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Online store is not enabled for store: " + storeId));
         accessGuard.requireTenant(store.getTenantId());
-        accessGuard.requireOrganization(store.getOrganizationId());
-        accessGuard.requireOrganizationUnit(store.getStoreId());
+        accessGuard.requireOrganization(store.getStoreId());
         return store;
     }
 
-    /**
-     * SUPER_ADMIN: all stores; TENANT_ADMIN: tenant; ORG_ADMIN / ORG_MANAGER: their organizations;
-     * store-scoped roles: their own store(s).
-     */
+    /** SUPER_ADMIN: all stores; TENANT_ADMIN: tenant; everyone else: the stores (organizations) they belong to. */
     private Specification<EcommerceStoreEntity> scopeSpec() {
         String tenantFilter = accessGuard.resolveTenantFilter(null);
         Set<String> organizationFilter = accessGuard.resolveOrganizationFilter();
-        Set<String> storeFilter = accessGuard.resolveOrganizationUnitFilter();
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (tenantFilter != null) {
                 predicates.add(cb.equal(root.get("tenantId"), tenantFilter));
             }
             if (organizationFilter != null) {
-                predicates.add(root.get("organizationId").in(organizationFilter));
-            }
-            if (storeFilter != null) {
-                predicates.add(root.get("storeId").in(storeFilter));
+                predicates.add(root.get("storeId").in(organizationFilter));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
@@ -181,7 +175,6 @@ public class StoreService {
         return new StoreResponse(
                 store.getStoreId(),
                 store.getTenantId(),
-                store.getOrganizationId(),
                 store.getSlug(),
                 store.getDisplayName(),
                 store.getPhone(),

@@ -18,7 +18,6 @@ public record ProductResponse(
         String primaryImageUrl,
         List<ProductImageResponse> galleryImages,
         String originOrganizationId,
-        String originStoreId,
         /** Edit governance (D-4) for the current user. */
         boolean canEdit,
         String createdBy,

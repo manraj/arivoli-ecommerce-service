@@ -14,6 +14,7 @@ import com.arivoliacademy.maan.core.exception.ForbiddenException;
 import com.arivoliacademy.maan.core.exception.MaanException;
 import com.arivoliacademy.maan.security.access.AccessGuard;
 import com.arivoliacademy.maan.security.context.CurrentUserContext;
+import com.arivoliacademy.maan.security.exception.MaanAccessDeniedException;
 import com.arivoliacademy.maan.security.model.AuthenticatedUser;
 import com.arivoliacademy.maan.security.role.PlatformRoles;
 import org.junit.jupiter.api.AfterEach;
@@ -88,7 +89,7 @@ class CategoryServiceTest {
 
     @Test
     void storeAdminBuildsThreeLevelsAndRecordsOrigin() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
 
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
@@ -99,14 +100,13 @@ class CategoryServiceTest {
         assertEquals("Rice", basmati.parentName());
         assertEquals(TENANT, basmati.tenantId());
         assertEquals("o1", basmati.originOrganizationId());
-        assertEquals("unit-1", basmati.originStoreId());
         assertEquals(CategoryStatus.ACTIVE, basmati.status());
         assertTrue(basmati.canEdit());
     }
 
     @Test
     void fourthLevelIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse level1 = categoryService.createCategory(request("Groceries", null));
         CategoryResponse level2 = categoryService.createCategory(request("Rice", level1.id()));
         CategoryResponse level3 = categoryService.createCategory(request("Basmati", level2.id()));
@@ -117,7 +117,7 @@ class CategoryServiceTest {
 
     @Test
     void duplicateSiblingNameIsRejectedCaseInsensitively() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         categoryService.createCategory(request("Rice", groceries.id()));
 
@@ -127,7 +127,7 @@ class CategoryServiceTest {
 
     @Test
     void sameNameUnderDifferentParentsGetsUniqueSlug() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse organic = categoryService.createCategory(request("Organic", null));
 
@@ -140,7 +140,7 @@ class CategoryServiceTest {
 
     @Test
     void explicitDuplicateSlugIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         categoryService.createCategory(request("Groceries", null));
 
         SaveCategoryRequest duplicate = new SaveCategoryRequest("Daily Needs", "groceries", null, null, null, null, null, null, null);
@@ -149,7 +149,7 @@ class CategoryServiceTest {
 
     @Test
     void inactiveOrUnknownParentIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         SaveCategoryRequest inactive = new SaveCategoryRequest("Seasonal", null, null, null, null, null, CategoryStatus.INACTIVE, null, null);
         CategoryResponse seasonal = categoryService.createCategory(inactive);
 
@@ -161,7 +161,7 @@ class CategoryServiceTest {
 
     @Test
     void childOfDeactivatedParentStaysEditable() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
         categoryService.updateCategory(groceries.id(), new SaveCategoryRequest(
@@ -176,7 +176,7 @@ class CategoryServiceTest {
 
     @Test
     void deleteIsBlockedByChildrenOrProductsButLeafIsDeleted() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
         CategoryResponse pulses = categoryService.createCategory(request("Pulses", groceries.id()));
@@ -191,13 +191,13 @@ class CategoryServiceTest {
 
     @Test
     void deactivateAndActivateFollowGovernance() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
         assertEquals(CategoryStatus.INACTIVE, categoryService.deactivateCategory(groceries.id()).status());
         assertEquals(CategoryStatus.ACTIVE, categoryService.activateCategory(groceries.id()).status());
 
-        actAs(storeAdmin("unit-2"));
+        actAs(storeAdmin("o2"));
         assertErrorCode("CATEGORY_EDIT_NOT_ALLOWED", ForbiddenException.class,
                 () -> categoryService.deactivateCategory(groceries.id()));
         assertErrorCode("CATEGORY_EDIT_NOT_ALLOWED", ForbiddenException.class,
@@ -206,7 +206,7 @@ class CategoryServiceTest {
 
     @Test
     void reorderUpdatesSiblingsAndRejectsMixedParents() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse snacks = categoryService.createCategory(request("Snacks", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
@@ -224,7 +224,7 @@ class CategoryServiceTest {
 
     @Test
     void movingUnderOwnDescendantIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
 
@@ -234,7 +234,7 @@ class CategoryServiceTest {
 
     @Test
     void movingSubtreeBeyondMaxDepthIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
         CategoryResponse rice = categoryService.createCategory(request("Rice", groceries.id()));
         CategoryResponse snacks = categoryService.createCategory(request("Snacks", null));
@@ -246,7 +246,7 @@ class CategoryServiceTest {
 
     @Test
     void staleVersionIsRejected() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
         SaveCategoryRequest stale = new SaveCategoryRequest("Groceries & Staples", null, null, null, null, null, null, null, 99L);
@@ -255,10 +255,10 @@ class CategoryServiceTest {
 
     @Test
     void anotherStoreCanReadButNotEdit() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
-        actAs(storeAdmin("unit-2"));
+        actAs(storeAdmin("o2"));
         assertFalse(categoryService.getCategory(groceries.id()).canEdit());
         SaveCategoryRequest rename = new SaveCategoryRequest("Grocery", null, null, null, null, null, null, null, groceries.version());
         assertErrorCode("CATEGORY_EDIT_NOT_ALLOWED", ForbiddenException.class,
@@ -267,19 +267,18 @@ class CategoryServiceTest {
 
     @Test
     void tenantAdminEditsAnyCategoryAndCreatesWithoutOrigin() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), TENANT, null, null));
         assertTrue(categoryService.getCategory(groceries.id()).canEdit());
         CategoryResponse household = categoryService.createCategory(request("Household", null));
         assertNull(household.originOrganizationId());
-        assertNull(household.originStoreId());
     }
 
     @Test
     void staffCanViewButNeverEdits() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
         actAs(new AuthenticatedUser("u2", "staff", "s@x.com", "Staff",
@@ -289,8 +288,24 @@ class CategoryServiceTest {
     }
 
     @Test
+    void sectionAdminCanViewButNotEditStoreCategories() {
+        actAs(storeAdmin("o1"));
+        CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
+
+        actAs(user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), TENANT, "o1", "unit-1"));
+        assertFalse(categoryService.getCategory(groceries.id()).canEdit());
+    }
+
+    @Test
+    void storeRoleWithoutStoreInSessionCannotCreate() {
+        actAs(user(Set.of(PlatformRoles.ECOM_ADMIN), TENANT, null, null));
+
+        assertThrows(MaanAccessDeniedException.class, () -> categoryService.createCategory(request("Groceries", null)));
+    }
+
+    @Test
     void otherTenantCannotReadCategory() {
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         CategoryResponse groceries = categoryService.createCategory(request("Groceries", null));
 
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), "t2", null, null));
@@ -321,8 +336,8 @@ class CategoryServiceTest {
         CurrentUserContext.set(user);
     }
 
-    private static AuthenticatedUser storeAdmin(String unitId) {
-        return user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), TENANT, "o1", unitId);
+    private static AuthenticatedUser storeAdmin(String storeId) {
+        return user(Set.of(PlatformRoles.ORG_ADMIN), TENANT, storeId, null);
     }
 
     private static AuthenticatedUser user(Set<String> roles, String tenantId, String organizationId, String unitId) {

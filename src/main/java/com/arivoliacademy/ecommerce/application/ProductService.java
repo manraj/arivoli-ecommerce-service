@@ -95,13 +95,11 @@ public class ProductService {
     public ProductResponse createProduct(SaveProductRequest request) {
         CategoryEntity category = findCategory(request.categoryId());
         String tenantId = resolveCreateTenantId(request.tenantId(), category);
-        // Store roles must have a store in the session so the product records which store owns it.
-        accessGuard.requireActiveOrganizationUnitId();
+        String originOrganizationId = editPolicy.originOrganizationIdForCreate();
 
         ProductEntity product = new ProductEntity();
         product.setTenantId(tenantId);
-        product.setOriginOrganizationId(editPolicy.originOrganizationIdForCreate());
-        product.setOriginStoreId(editPolicy.originStoreIdForCreate());
+        product.setOriginOrganizationId(originOrganizationId);
         applyRequest(product, request, category);
         if (Boolean.TRUE.equals(request.activate())) {
             // A new product has no items yet, so this reports every missing requirement at once.
@@ -234,7 +232,6 @@ public class ProductService {
         return editPolicy.canEdit(
                 product.getTenantId(),
                 product.getOriginOrganizationId(),
-                product.getOriginStoreId(),
                 EcommercePermissions.PRODUCT_ADMIN_UPDATE);
     }
 
@@ -338,7 +335,6 @@ public class ProductService {
                 product.getStatus(),
                 product.getPrimaryImageUrl(),
                 itemCount,
-                product.getOriginStoreId(),
                 canEdit(product),
                 product.getUpdatedDate()
         );
@@ -364,7 +360,6 @@ public class ProductService {
                 product.getPrimaryImageUrl(),
                 gallery,
                 product.getOriginOrganizationId(),
-                product.getOriginStoreId(),
                 canEdit,
                 product.getCreatedBy(),
                 product.getCreatedDate(),

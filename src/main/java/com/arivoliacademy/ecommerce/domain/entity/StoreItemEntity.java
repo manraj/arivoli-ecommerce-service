@@ -41,9 +41,6 @@ public class StoreItemEntity {
     @Column(name = "tenant_id", nullable = false, length = 36)
     private String tenantId;
 
-    @Column(name = "organization_id", nullable = false, length = 36)
-    private String organizationId;
-
     @Column(name = "store_id", nullable = false, length = 36)
     private String storeId;
 

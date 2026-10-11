@@ -27,7 +27,6 @@ public record CategoryResponse(
         int childCount,
         long productCount,
         String originOrganizationId,
-        String originStoreId,
         boolean canEdit,
         String createdBy,
         Instant createdDate,

@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * Ecommerce profile of a store. {@code storeId} is the organization-unit id owned by organization-service.
+ * Ecommerce profile of a store. {@code storeId} is the organization id owned by organization-service (D-10).
  */
 @Entity
 @Table(name = "ecommerce_stores")
@@ -42,9 +42,6 @@ public class EcommerceStoreEntity {
 
     @Column(name = "tenant_id", nullable = false, length = 36)
     private String tenantId;
-
-    @Column(name = "organization_id", nullable = false, length = 36)
-    private String organizationId;
 
     @Column(nullable = false, length = 80)
     private String slug;

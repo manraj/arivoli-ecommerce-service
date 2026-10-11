@@ -104,7 +104,6 @@ public class StoreItemService {
                 ? price.existing()
                 : StoreItemEntity.builder()
                         .tenantId(store.getTenantId())
-                        .organizationId(store.getOrganizationId())
                         .storeId(store.getStoreId())
                         .itemId(price.item().getId())
                         .build();

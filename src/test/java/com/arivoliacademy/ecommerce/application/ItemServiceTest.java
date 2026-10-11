@@ -89,15 +89,15 @@ class ItemServiceTest {
 
     @Test
     void storeAdminAddsVariantItemsAndRecordsOrigin() {
-        ProductEntity basmati = product("unit-1");
-        actAs(storeAdmin("unit-1"));
+        ProductEntity basmati = product("o1");
+        actAs(storeAdmin("o1"));
 
         ItemResponse oneKg = itemService.createItem(basmati.getId(), request("IG-BAS-1KG", "1 kg", null));
         itemService.createItem(basmati.getId(), request("IG-BAS-5KG", "5 kg", "8901234567890"));
 
         assertEquals(ItemStatus.ACTIVE, oneKg.status());
         assertEquals(TENANT, oneKg.tenantId());
-        assertEquals("unit-1", oneKg.originStoreId());
+        assertEquals("o1", oneKg.originOrganizationId());
         assertTrue(oneKg.canEdit());
         assertEquals(List.of("1 kg", "5 kg"),
                 itemService.listProductItems(basmati.getId()).stream().map(ItemResponse::variantLabel).toList());
@@ -105,8 +105,8 @@ class ItemServiceTest {
 
     @Test
     void skuAndBarcodeAreUniquePerTenant() {
-        ProductEntity basmati = product("unit-1");
-        actAs(storeAdmin("unit-1"));
+        ProductEntity basmati = product("o1");
+        actAs(storeAdmin("o1"));
         ItemResponse oneKg = itemService.createItem(basmati.getId(), request("IG-BAS-1KG", "1 kg", "8901234567890"));
 
         assertErrorCode("SKU_EXISTS", ConflictException.class,
@@ -120,8 +120,8 @@ class ItemServiceTest {
 
     @Test
     void variantLabelIsRequiredOnceTheProductHasTwoItems() {
-        ProductEntity basmati = product("unit-1");
-        actAs(storeAdmin("unit-1"));
+        ProductEntity basmati = product("o1");
+        actAs(storeAdmin("o1"));
         ItemResponse single = itemService.createItem(basmati.getId(), request("IG-BAS", null, null));
 
         assertErrorCode("ITEM_VARIANT_LABEL_REQUIRED", BadRequestException.class,
@@ -138,11 +138,11 @@ class ItemServiceTest {
 
     @Test
     void anotherStoreCanReadItemsButNotAddOrChangeThem() {
-        ProductEntity basmati = product("unit-1");
-        actAs(storeAdmin("unit-1"));
+        ProductEntity basmati = product("o1");
+        actAs(storeAdmin("o1"));
         ItemResponse oneKg = itemService.createItem(basmati.getId(), request("IG-BAS-1KG", "1 kg", null));
 
-        actAs(storeAdmin("unit-2"));
+        actAs(storeAdmin("o2"));
         assertFalse(itemService.listProductItems(basmati.getId()).getFirst().canEdit());
         assertErrorCode("PRODUCT_EDIT_NOT_ALLOWED", ForbiddenException.class,
                 () -> itemService.createItem(basmati.getId(), request("IG-BAS-5KG", "5 kg", null)));
@@ -156,21 +156,20 @@ class ItemServiceTest {
 
     @Test
     void otherTenantCannotReadItems() {
-        ProductEntity basmati = product("unit-1");
+        ProductEntity basmati = product("o1");
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), "t2", null, null));
 
         assertThrows(RuntimeException.class, () -> itemService.listProductItems(basmati.getId()));
     }
 
-    private ProductEntity product(String originStoreId) {
+    private ProductEntity product(String originOrganizationId) {
         ProductEntity product = ProductEntity.builder()
                 .id(UUID.randomUUID().toString())
                 .tenantId(TENANT)
                 .name("India Gate Basmati")
                 .slug("india-gate-basmati")
                 .status(ProductStatus.DRAFT)
-                .originOrganizationId("o1")
-                .originStoreId(originStoreId)
+                .originOrganizationId(originOrganizationId)
                 .build();
         products.add(product);
         return product;
@@ -205,8 +204,8 @@ class ItemServiceTest {
         CurrentUserContext.set(user);
     }
 
-    private static AuthenticatedUser storeAdmin(String unitId) {
-        return user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), TENANT, "o1", unitId);
+    private static AuthenticatedUser storeAdmin(String storeId) {
+        return user(Set.of(PlatformRoles.ORG_ADMIN), TENANT, storeId, null);
     }
 
     private static AuthenticatedUser user(Set<String> roles, String tenantId, String organizationId, String unitId) {

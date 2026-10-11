@@ -64,7 +64,6 @@ public class AdminProductController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -98,7 +97,6 @@ public class AdminProductController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -117,7 +115,6 @@ public class AdminProductController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },
@@ -133,7 +130,6 @@ public class AdminProductController {
                     PlatformRoles.SUPER_ADMIN,
                     PlatformRoles.TENANT_ADMIN,
                     PlatformRoles.ORG_ADMIN,
-                    PlatformRoles.ORG_UNIT_ADMIN,
                     PlatformRoles.ECOM_ADMIN,
                     PlatformRoles.ECOM_MANAGER
             },

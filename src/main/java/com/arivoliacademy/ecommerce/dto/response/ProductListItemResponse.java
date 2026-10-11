@@ -15,7 +15,6 @@ public record ProductListItemResponse(
         ProductStatus status,
         String primaryImageUrl,
         long itemCount,
-        String originStoreId,
         boolean canEdit,
         Instant updatedDate
 ) {

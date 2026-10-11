@@ -86,7 +86,7 @@ class ProductServiceTest {
     @Test
     void storeAdminCreatesTenantProductInSharedCategoryAndRecordsOrigin() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
 
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
 
@@ -94,7 +94,6 @@ class ProductServiceTest {
         assertEquals("ponni-rice", ponni.slug());
         assertEquals("Rice", ponni.category().name());
         assertEquals("o1", ponni.originOrganizationId());
-        assertEquals("unit-1", ponni.originStoreId());
         assertEquals(ProductStatus.DRAFT, ponni.status());
         assertTrue(ponni.canEdit());
     }
@@ -102,7 +101,7 @@ class ProductServiceTest {
     @Test
     void tenantAdminEditsAnyProductAndCreatesWithoutOrigin() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
 
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), TENANT, null, null));
@@ -112,16 +111,15 @@ class ProductServiceTest {
 
         ProductResponse sonaMasoori = productService.createProduct(request("Sona Masoori", rice.getId()));
         assertNull(sonaMasoori.originOrganizationId());
-        assertNull(sonaMasoori.originStoreId());
     }
 
     @Test
     void anotherStoreCanReadButNotChangeTheProduct() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
 
-        actAs(storeAdmin("unit-2"));
+        actAs(storeAdmin("o2"));
         assertFalse(productService.getAdminProduct(ponni.id()).canEdit());
         assertErrorCode("PRODUCT_EDIT_NOT_ALLOWED", ForbiddenException.class,
                 () -> productService.updateProduct(ponni.id(), request("Renamed", rice.getId())));
@@ -145,7 +143,7 @@ class ProductServiceTest {
     @Test
     void otherTenantCannotReadTheProduct() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
 
         actAs(user(Set.of(PlatformRoles.TENANT_ADMIN), "t2", null, null));
@@ -155,7 +153,7 @@ class ProductServiceTest {
     @Test
     void slugIsUniquePerTenant() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         productService.createProduct(request("Ponni Rice", rice.getId()));
 
         assertErrorCode("PRODUCT_SLUG_EXISTS", ConflictException.class,
@@ -165,7 +163,7 @@ class ProductServiceTest {
     @Test
     void activationRequiresPublishableFieldsAndAnActiveItem() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
 
         assertErrorCode("PRODUCT_NOT_PUBLISHABLE", BadRequestException.class, () -> productService.activateProduct(ponni.id()));
@@ -185,7 +183,7 @@ class ProductServiceTest {
     @Test
     void activationRequiresAnActiveCategoryButEditingAnActiveProductDoesNot() {
         CategoryEntity rice = category("Rice", TENANT);
-        actAs(storeAdmin("unit-1"));
+        actAs(storeAdmin("o1"));
         ProductResponse ponni = productService.createProduct(request("Ponni Rice", rice.getId()));
         item(ponni.id(), ItemStatus.ACTIVE);
         productService.updateProduct(ponni.id(), completeRequest(rice.getId(), true));
@@ -251,8 +249,8 @@ class ProductServiceTest {
         CurrentUserContext.set(user);
     }
 
-    private static AuthenticatedUser storeAdmin(String unitId) {
-        return user(Set.of(PlatformRoles.ORG_UNIT_ADMIN), TENANT, "o1", unitId);
+    private static AuthenticatedUser storeAdmin(String storeId) {
+        return user(Set.of(PlatformRoles.ORG_ADMIN), TENANT, storeId, null);
     }
 
     private static AuthenticatedUser user(Set<String> roles, String tenantId, String organizationId, String unitId) {

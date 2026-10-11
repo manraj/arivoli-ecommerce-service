@@ -67,9 +67,6 @@ public class CategoryEntity {
     @Column(name = "origin_organization_id", length = 36)
     private String originOrganizationId;
 
-    @Column(name = "origin_store_id", length = 36)
-    private String originStoreId;
-
     @CreatedBy
     @Column(name = "created_by", nullable = false, updatable = false, length = 100)
     private String createdBy;
