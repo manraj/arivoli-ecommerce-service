@@ -53,6 +53,9 @@ maan:
     jwt:
       issuer: arivoli-academy
       secret: ${JWT_SECRET:change-this-secret-key-must-be-at-least-256-bits-long}
+    permissions:
+      # Access tokens carry roles only; permissions come from auth-service's role → permission map.
+      source-url: ${AUTH_SERVICE_URL:http://localhost:8082}/api/auth/v1/role-permissions
     public-endpoints:
       - /actuator/health
       - /actuator/info
